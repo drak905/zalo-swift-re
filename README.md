@@ -29,7 +29,18 @@ See [`ZaloRuntime/ZaloRuntimeInstaller.swift`](Sources/Olaz/ZaloRuntime/ZaloRunt
 - Contacts and friend requests, My Cloud, polls, stickers, labels, hidden chats (PIN), stranger folder,
   shared-media browser, quick switcher, native notifications
 
-## Requirements
+## Linux: offline chat trial
+
+Open [Linux/Olaz.html](Linux/Olaz.html) in a recent Firefox or Chromium browser
+(`xdg-open Linux/Olaz.html` from the checkout). No build, server, account or network
+is needed. This standalone recreation of the chat UI does not run the macOS client.
+
+Search the sample chats and press Enter to send text (Shift+Enter for a new line).
+Switch **Gửi với tên** to write the other side of the conversation. Messages and
+drafts stay in the tab's memory; reload to reset. To run the model tests with
+Node.js 20+, use `node --test Linux/chat.test.mjs`.
+
+## Requirements (macOS client)
 
 - macOS 26 or later, Xcode 27 (Swift 6 toolchain)
 - A Zalo account and the Zalo app on your phone (for QR login)
