@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Olaz · Trò chuyện ngoại tuyến</title>
+<style>
+* { box-sizing:border-box }
+body {
+  margin:0; height:100vh; height:100dvh; display:grid;
+  grid-template-columns:clamp(300px,30vw,380px) minmax(0,1fr);
+  font:15px/1.45 system-ui,sans-serif; color:#192740; background:#f7f9fc;
+}
+button,input,textarea,select { font:inherit; color:inherit; border:0; background:none }
+button,select { cursor:pointer }
+button:hover { background:#e8eef7 }
+svg { display:block }
+aside,main { display:flex; flex-direction:column; min-height:0 }
+aside { border-right:1px solid #dfe5ef; background:white }
+header,footer,.row,.brand,.tools { display:flex; align-items:center; gap:12px }
+.brand { padding:24px 20px 18px; font-size:24px; font-weight:750; letter-spacing:-1px }
+.brand small { margin-left:auto; background:#edf3ff; color:#2659bc; padding:5px 10px; border-radius:20px; letter-spacing:0; font-size:12px }
+#search { background:#f1f4f9; padding:11px 14px; border-radius:12px; margin:0 16px; font-size:14px }
+h1 { margin:22px 20px 8px; font-size:17px }
+#list,#log { overflow-y:auto; flex:1 }
+#list { padding:0 10px }
+.row { width:100%; text-align:left; padding:14px 10px; border-radius:14px }
+.row[aria-current=true] { background:#e9f1ff }
+.avatar {
+  display:grid; place-items:center; flex:none; width:46px; height:46px;
+  border-radius:50%; background:linear-gradient(145deg,#fff4,transparent),var(--color);
+  color:white; font-weight:650
+}
+.details { flex:1; min-width:0 }
+.details span,.details b { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.details span { font-size:13px; color:#596881; margin-top:3px }
+time { font-size:12px; color:#617089 }
+.unread { background:#2166ee; display:block; width:9px; height:9px; border-radius:50%; margin:8px 0 0 auto }
+aside p { font-size:13px; margin:16px; color:#596881 }
+main { background:linear-gradient(150deg,#eef5ff,#f4f3fa 70%,#edf5fc) }
+header { padding:16px 24px; background:#ffffffeb; border-bottom:1px solid #dfe5ef }
+header b { font-size:17px }
+#back { display:none }
+#log { padding:20px clamp(14px,4vw,60px) }
+.day { width:fit-content; margin:0 auto 20px; background:#dfe7f3; border-radius:18px; padding:4px 14px; color:#506280; font-size:12px }
+article {
+  width:fit-content; max-width:min(78%,560px); padding:11px 15px 7px; margin-bottom:14px;
+  border-radius:17px 17px 17px 4px; background:white; box-shadow:0 1px 3px #17294714;
+  overflow-wrap:anywhere; white-space:pre-wrap
+}
+article svg { width:300px; max-width:100%; height:auto; border-radius:10px; margin-bottom:9px }
+article time { display:block; text-align:right; margin-top:4px; font-size:11px }
+.mine { margin-left:auto; background:#2062df; color:white; border-radius:17px 17px 4px 17px }
+.mine time { color:#e3edff }
+footer { padding:14px 22px 20px; background:white; flex-direction:column; align-items:stretch; border-top:1px solid #dfe5ef }
+.tools { font-size:13px; color:#536580; flex-wrap:wrap }
+select { background:#edf3ff; color:#1a50ae; padding:5px; border-radius:8px; font-weight:600 }
+form { display:flex; align-items:center; gap:10px }
+textarea { flex:1; min-width:0; padding:11px 14px; background:#f3f6fa; border-radius:14px; resize:none; height:48px }
+#send { border-radius:50%; background:#2062df; color:white; padding:13px }
+#send:hover { background:#1649aa }
+#send:disabled { opacity:.55; cursor:default }
+@media(max-width:700px) {
+  body { grid-template-columns:100% }
+  body:not(.browse) aside,body.browse main { display:none }
+  #back { display:block; padding:6px; font-size:23px }
+  header,footer { padding:12px }
+  .tools { gap:6px }
+}
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand">
+    <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+      <rect width="36" height="36" rx="11" fill="#2062df"/>
+      <path fill="white" d="M18 7a11 11 0 1 1-5 21l-6 2 2-6A11 11 0 0 1 18 7"/>
+      <circle cx="18" cy="18" r="6" fill="#2062df"/>
+    </svg>
+    Olaz <small>Ngoại tuyến</small>
+  </div>
+  <input id="search" type="search" placeholder="Tìm tên hoặc tin nhắn" aria-label="Tìm tên hoặc tin nhắn">
+  <h1>Trò chuyện</h1>
+  <nav id="list" aria-label="Trò chuyện"></nav>
+  <p>Dữ liệu mẫu · Tải lại để bắt đầu lại.</p>
+</aside>
+<main>
+  <header>
+    <button id="back" aria-label="Danh sách trò chuyện">←</button>
+    <div class="avatar" id="avatar"></div>
+    <div class="details"><b id="name"></b><span>Bản thử Olaz · Không kết nối Zalo</span></div>
+  </header>
+  <section id="log" role="log" aria-label="Tin nhắn"></section>
+  <footer>
+    <div class="tools">
+      <label>Gửi với tên <select id="sender"><option>Bạn</option><option></option></select></label>
+      <span>Chỉ trên máy này</span>
+    </div>
+    <form>
+      <textarea id="message" rows="1" aria-label="Tin nhắn" placeholder="Nhập tin nhắn…" maxlength="4000"></textarea>
+      <button id="send" aria-label="Gửi" disabled>
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+          <path d="M22 2 9 15M22 2l-7 20-6-7-7-6Z"/>
+        </svg>
+      </button>
+    </form>
+  </footer>
+</main>
+<template id="postcard">
+  <svg viewBox="0 0 320 144" role="img" aria-label="Minh họa bình minh trên đồi thông">
+    <defs>
+      <linearGradient id="sky" x2="0" y2="1">
+        <stop stop-color="#a49cdd"/><stop offset=".55" stop-color="#ffbb9c"/><stop offset="1" stop-color="#ffe3af"/>
+      </linearGradient>
+      <path id="pine" d="M0 0l-7 17h3l-7 14h4l-8 14h30L7 31h4L4 17h3Z"/>
+    </defs>
+    <path fill="url(#sky)" d="M0 0h320v144H0z"/>
+    <circle cx="214" cy="58" r="24" fill="#fff2c7"/>
+    <path fill="#ad809b" d="M0 74Q60 25 124 66T255 65L320 37V144H0"/>
+    <path fill="#686399" d="M0 47Q50 54 127 90T320 60V144H0"/>
+    <path fill="#3c497a" d="M0 116Q98 78 171 104T320 80V144H0"/>
+    <g fill="#22345c">
+      <path d="M0 96Q89 110 135 130T320 98V144H0"/>
+      <use href="#pine" x="25" y="65"/><use href="#pine" x="48" y="78"/>
+      <use href="#pine" x="284" y="76"/><use href="#pine" x="304" y="61"/>
+    </g>
+  </svg>
+</template>
+<script>
+function conversation(name, initials, color, messages, unread = false) {
+  return { name, initials, color, messages, unread, drafts: ["", ""] };
+}
+
+function sampleChats() {
+  return [
+    conversation("Minh Anh", "MA", "#b34d74", [
+      { text: "Cuối tuần mình đi Đà Lạt nhé?", time: "09:10" },
+      { text: "Đi chứ! Cậu có chỗ nào muốn ghé chưa?", mine: true, time: "09:12" },
+      { text: "Đồi Đa Phú lúc bình minh đẹp lắm!", postcard: true, time: "09:14" },
+      { text: "Vậy 5 giờ mình xuất phát nha.", mine: true, time: "09:16" },
+      { text: "Chốt luôn! Nhớ mang máy ảnh nhé 📷", time: "09:18" }
+    ]),
+    conversation("Quang Huy", "QH", "#197f80", [
+      { text: "Chiều nay chạy bộ không?", mine: true, time: "08:55" },
+      { text: "Hẹn ở công viên lúc 5 giờ nhé!", time: "09:05" }
+    ], true),
+    conversation("Thu Hà", "TH", "#7755c6", [
+      { text: "Mình vừa gửi bản phác thảo.", time: "08:45" },
+      { text: "Màu này đẹp quá!", mine: true, time: "08:50" }
+    ]),
+    conversation("Hoàng Nam", "HN", "#bd6423", [
+      { text: "Trưa nay ăn cơm tấm nhé?", time: "08:32" }
+    ], true),
+    conversation("Linh Chi", "LC", "#2779bd", [
+      { text: "Cảm ơn cậu về cuốn sách!", time: "08:15" }
+    ])
+  ];
+}
+
+function matches(chat, query) {
+  const term = query.trim().toLowerCase();
+  return chat.name.toLowerCase().includes(term) ||
+    chat.messages.some(message => message.text.toLowerCase().includes(term));
+}
+
+function send(chats, chat, sender, time) {
+  const text = chat.drafts[sender].trim();
+  if (!text) return false;
+  chat.messages.push({ text, mine: sender === 0, time });
+  chat.drafts[sender] = "";
+  chats.splice(chats.indexOf(chat), 1);
+  chats.unshift(chat);
+  return true;
+}
+</script>
+<script>
+const get = id => document.getElementById(id);
+const chats = sampleChats();
+let active = chats[0];
+const sender = get("sender");
+const message = get("message");
+const form = message.form;
+
+function element(tag, text, className = "") {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  node.className = className;
+  return node;
+}
+
+function renderList() {
+  const list = get("list");
+  list.replaceChildren();
+  for (const chat of chats.filter(chat => matches(chat, get("search").value))) {
+    const row = element("button", "", "row");
+    row.setAttribute("aria-current", String(chat === active));
+    const avatar = element("span", chat.initials, "avatar");
+    avatar.style.setProperty("--color", chat.color);
+    const last = chat.messages.at(-1);
+    const details = element("span", "", "details");
+    details.append(element("b", chat.name), element("span", (last.mine ? "Bạn: " : "") + last.text));
+    const meta = element("span", "");
+    meta.append(element("time", last.time));
+    if (chat.unread) {
+      meta.append(element("span", "", "unread"));
+      row.setAttribute("aria-label", chat.name + ", chưa đọc");
+    }
+    row.append(avatar, details, meta);
+    row.onclick = () => openChat(chat);
+    list.append(row);
+  }
+  if (!list.childElementCount) list.append(element("p", "Không tìm thấy cuộc trò chuyện."));
+}
+
+function appendMessage(item) {
+  const bubble = element("article", item.text, item.mine ? "mine" : "");
+  bubble.setAttribute("aria-label", item.mine ? "Bạn" : active.name);
+  if (item.postcard) bubble.prepend(get("postcard").content.firstElementChild.cloneNode(true));
+  bubble.append(element("time", item.time));
+  get("log").append(bubble);
+}
+
+function restoreDraft() {
+  message.value = active.drafts[sender.selectedIndex];
+  get("send").disabled = !message.value.trim();
+}
+
+function openChat(chat) {
+  active = chat;
+  chat.unread = false;
+  document.body.classList.remove("browse");
+  get("name").textContent = chat.name;
+  get("avatar").textContent = chat.initials;
+  get("avatar").style.setProperty("--color", chat.color);
+  sender.options[1].textContent = chat.name;
+  sender.selectedIndex = 0;
+  restoreDraft();
+  renderList();
+  get("log").replaceChildren(element("div", "Hôm nay", "day"));
+  chat.messages.forEach(appendMessage);
+  get("log").scrollTop = get("log").scrollHeight;
+}
+
+get("search").oninput = renderList;
+get("back").onclick = () => document.body.classList.add("browse");
+sender.onchange = restoreDraft;
+message.oninput = () => {
+  active.drafts[sender.selectedIndex] = message.value;
+  get("send").disabled = !message.value.trim();
+};
+message.onkeydown = event => {
+  if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+    event.preventDefault();
+    form.requestSubmit();
+  }
+};
+form.onsubmit = event => {
+  event.preventDefault();
+  const time = new Date().toTimeString().slice(0, 5);
+  if (!send(chats, active, sender.selectedIndex, time)) return;
+  appendMessage(active.messages.at(-1));
+  get("log").scrollTop = get("log").scrollHeight;
+  renderList();
+  restoreDraft();
+  message.focus();
+};
+openChat(active);
+</script>
+</body>
+</html>
