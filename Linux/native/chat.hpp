@@ -91,7 +91,7 @@ inline Inbox samples() {
             {"Đi chứ! Cậu có chỗ nào muốn ghé chưa?", "09:12", true},
             {"Đồi Đa Phú lúc bình minh đẹp lắm!", "09:14"},
             {"Vậy 5 giờ mình xuất phát nha.", "09:16", true},
-            {"Chốt luôn! Nhớ mang máy ảnh nhé 📷", "09:18", false, State::recalled}
+            {"Chốt luôn! Nhớ mang máy ảnh nhé!", "09:18", false, State::recalled}
         }},
         {"Quang Huy", "QH", {
             {"Chiều nay chạy bộ không?", "08:55", true},
