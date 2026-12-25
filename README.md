@@ -31,6 +31,9 @@ See [`ZaloRuntime/ZaloRuntimeInstaller.swift`](Sources/Olaz/ZaloRuntime/ZaloRunt
 
 ## Linux: offline chat trial
 
+**Native desktop:** [Build and run Olaz for Linux](Linux/native/README.md) with GTK 3. Try local chat and recall without a browser or account. This is an offline demo, not the macOS runtime.
+
+
 Open [Linux/Olaz.html](Linux/Olaz.html) in a recent Firefox or Chromium browser
 (`xdg-open Linux/Olaz.html` from the checkout). No build, server, account or network
 is needed. This standalone recreation of the chat UI does not run the macOS client.
