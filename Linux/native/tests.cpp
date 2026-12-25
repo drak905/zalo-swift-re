@@ -62,7 +62,6 @@ static void switch_chat() {
 
 int main(int argc, char** argv) {
     g_test_init(&argc, &argv, nullptr);
-    g_test_set_nonfatal_assertions();
     g_test_add_func("/chat/send", send);
     g_test_add_func("/chat/empty", empty);
     g_test_add_func("/chat/recall", recall);
