@@ -35,6 +35,11 @@ Open [Linux/Olaz.html](Linux/Olaz.html) in a recent Firefox or Chromium browser
 (`xdg-open Linux/Olaz.html` from the checkout). No build, server, account or network
 is needed. This standalone recreation of the chat UI does not run the macOS client.
 
+Try **Xem lại** on the recalled sample in Minh Anh's chat, or choose **Thu hồi**
+on a message from either participant. **Ẩn đi** hides the original again.
+Recalled content stays out of search and sidebar previews. This simulates
+recall only within the demo; it cannot retrieve messages from Zalo.
+
 Search the sample chats and press Enter to send text (Shift+Enter for a new line).
 Switch **Gửi với tên** to write the other side of the conversation. Messages and
 drafts stay in the tab's memory; reload to reset. To run the model tests with
