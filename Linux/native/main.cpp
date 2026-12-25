@@ -82,13 +82,16 @@ struct Window {
             auto meta = box(group, "meta", GTK_ORIENTATION_HORIZONTAL, 8);
             gtk_widget_set_halign(meta, message.mine ? GTK_ALIGN_END : GTK_ALIGN_START);
             label(meta, message.time, "sub");
-            auto caption = message.state == State::visible ? "Thu hồi" :
-                           message.state == State::recalled ? "Xem lại" : "Ẩn đi";
-            auto action = add(meta, gtk_button_new_with_label(caption), "action");
-            on(action, "clicked", [this, &message] {
+            auto caption = [&message] {
+                return message.state == State::visible ? "Thu hồi" :
+                       message.state == State::recalled ? "Xem lại" : "Ẩn đi";
+            };
+            auto action = add(meta, gtk_button_new_with_label(caption()), "action");
+            on(action, "clicked", [this, &message, body, action, caption] {
                 message.act();
+                gtk_label_set_text(GTK_LABEL(body), message.display().c_str());
+                gtk_button_set_label(GTK_BUTTON(action), caption());
                 list();
-                messages();
             });
         }
         gtk_widget_show_all(history);
