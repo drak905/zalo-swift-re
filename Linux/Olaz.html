@@ -50,7 +50,14 @@ article {
   overflow-wrap:anywhere; white-space:pre-wrap
 }
 article svg { width:300px; max-width:100%; height:auto; border-radius:10px; margin-bottom:9px }
-article time { display:block; text-align:right; margin-top:4px; font-size:11px }
+.actions { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-top:4px }
+.actions button { padding:3px 0; color:#526584; font-size:12px }
+.actions button:hover { background:none; text-decoration:underline }
+.mine button { color:white }
+.recalled .actions button { color:#1855bc; font-weight:650 }
+.mine.recalled .actions button { color:white }
+.recalled em { font-size:14px; opacity:.86 }
+.original { margin-top:8px; border-top:1px solid #8494b766; padding-top:8px }
 .mine { margin-left:auto; background:#2062df; color:white; border-radius:17px 17px 4px 17px }
 .mine time { color:#e3edff }
 footer { padding:14px 22px 20px; background:white; flex-direction:column; align-items:stretch; border-top:1px solid #dfe5ef }
@@ -139,6 +146,7 @@ function sampleChats() {
       { text: "Đi chứ! Cậu có chỗ nào muốn ghé chưa?", mine: true, time: "09:12" },
       { text: "Đồi Đa Phú lúc bình minh đẹp lắm!", postcard: true, time: "09:14" },
       { text: "Vậy 5 giờ mình xuất phát nha.", mine: true, time: "09:16" },
+      { text: "Mình mang theo bình cà phê nhé!", time: "09:17", recalled: true },
       { text: "Chốt luôn! Nhớ mang máy ảnh nhé 📷", time: "09:18" }
     ]),
     conversation("Quang Huy", "QH", "#197f80", [
@@ -158,10 +166,14 @@ function sampleChats() {
   ];
 }
 
+function preview(item) {
+  return item.recalled ? "Tin nhắn đã thu hồi" : (item.mine ? "Bạn: " : "") + item.text;
+}
+
 function matches(chat, query) {
   const term = query.trim().normalize().toLowerCase();
   const contains = text => text.normalize().toLowerCase().includes(term);
-  return contains(chat.name) || chat.messages.some(message => contains(message.text));
+  return contains(chat.name) || chat.messages.some(message => !message.recalled && contains(message.text));
 }
 
 function send(chats, chat, sender, time) {
@@ -199,7 +211,7 @@ function renderList() {
     avatar.style.setProperty("--color", chat.color);
     const last = chat.messages.at(-1);
     const details = element("span", "", "details");
-    details.append(element("b", chat.name), element("span", (last.mine ? "Bạn: " : "") + last.text));
+    details.append(element("b", chat.name), element("span", preview(last)));
     const meta = element("span", "");
     meta.append(element("time", last.time));
     if (chat.unread) {
@@ -214,10 +226,43 @@ function renderList() {
 }
 
 function appendMessage(item) {
-  const bubble = element("article", item.text, item.mine ? "mine" : "");
+  const bubble = element("article", "", item.mine ? "mine" : "");
   bubble.setAttribute("aria-label", item.mine ? "Bạn" : active.name);
-  if (item.postcard) bubble.prepend(get("postcard").content.firstElementChild.cloneNode(true));
-  bubble.append(element("time", item.time));
+  const actions = element("div", "", "actions");
+  const button = element("button", "");
+  actions.append(button, element("time", item.time));
+  let revealed = false;
+
+  function render() {
+    bubble.replaceChildren();
+    bubble.classList.toggle("recalled", !!item.recalled);
+    if (item.recalled) {
+      bubble.append(element("em", preview(item)));
+      button.textContent = revealed ? "Ẩn đi" : "Xem lại";
+      button.setAttribute("aria-expanded", String(revealed));
+    } else {
+      button.textContent = "Thu hồi";
+    }
+    if (!item.recalled || revealed) {
+      const content = element("div", item.text, revealed ? "original" : "");
+      if (item.postcard) content.prepend(get("postcard").content.firstElementChild.cloneNode(true));
+      bubble.append(content);
+    }
+    bubble.append(actions);
+  }
+
+  button.onclick = () => {
+    if (item.recalled) {
+      revealed = !revealed;
+    } else {
+      item.recalled = true;
+      renderList();
+    }
+    render();
+    button.focus({ preventScroll: true });
+    bubble.scrollIntoView({ block: "nearest" });
+  };
+  render();
   get("log").append(bubble);
 }
 
