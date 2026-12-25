@@ -8,6 +8,13 @@ const html = readFileSync(new URL("./Olaz.html", import.meta.url), "utf8");
 const model = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const { sampleChats, matches, send } = runInNewContext(model + "\n({ sampleChats, matches, send })");
 
+test("Vietnamese search matches combining accents in queries and messages", () => {
+  const chat = sampleChats().find(chat => chat.name === "Thu Hà");
+  assert.ok(matches(chat, "Thu Hà".normalize("NFD")));
+  chat.messages.push({ text: "Đà Nẵng".normalize("NFD") });
+  assert.ok(matches(chat, "đà nẵng"));
+});
+
 test("empty messages do not change history or order", () => {
   const chats = sampleChats();
   const target = chats[1];

@@ -159,9 +159,9 @@ function sampleChats() {
 }
 
 function matches(chat, query) {
-  const term = query.trim().toLowerCase();
-  return chat.name.toLowerCase().includes(term) ||
-    chat.messages.some(message => message.text.toLowerCase().includes(term));
+  const term = query.trim().normalize().toLowerCase();
+  const contains = text => text.normalize().toLowerCase().includes(term);
+  return contains(chat.name) || chat.messages.some(message => contains(message.text));
 }
 
 function send(chats, chat, sender, time) {
